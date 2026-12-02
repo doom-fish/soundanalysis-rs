@@ -18,6 +18,20 @@ Leave out `features` if you don't need the async analyzers.
 - macOS 13 or later, the deployment target of the Swift bridge, and a Swift toolchain (Xcode or the Command Line Tools) to build it.
 - `start_live_classification()` records from the default input device. The app needs `NSMicrophoneUsageDescription` in its `Info.plist` (and the `com.apple.security.device.audio-input` entitlement when sandboxed), and the system asks the user for microphone access the first time. Without an input device it returns `SAError::AnalysisFailed`.
 
+Build an `x86_64` macOS binary with a deployment target of macOS 13.0 or later. Rust builds
+`x86_64` macOS binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=13.0` in the
+environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "13.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Quick start
 
 ```rust,no_run
